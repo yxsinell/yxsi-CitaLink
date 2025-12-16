@@ -1,10 +1,9 @@
+import { Skeleton } from "@/components/ui/skeleton"
+import { createServer } from "@/lib/supabase/server"
+import { Suspense } from "react"
+import { DashboardClient } from "./dashboard-client"
 
-import { Suspense } from 'react';
-import { createServer } from '@/lib/supabase/server';
-import { DashboardClient } from './dashboard-client';
-import { Skeleton } from '@/components/ui/skeleton';
-
-// A simple skeleton loader for the dashboard
+// Skeleton loader para el dashboard
 function DashboardSkeleton() {
   return (
     <div className="flex-1 p-8 pt-6">
@@ -40,27 +39,27 @@ function DashboardSkeleton() {
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 export default async function DashboardPage() {
-  const supabase = createServer();
+  // 👇 Ahora respetamos la API async de Next 15
+  const supabase = await createServer()
 
   const { data: appointments, error } = await supabase
-    .from('appointments')
-    .select('*')
-    .order('created_at', { ascending: false });
+    .from("appointments")
+    .select("*")
+    .order("created_at", { ascending: false })
 
   if (error) {
-    console.error('Error fetching appointments:', error);
-    // You can render an error component here
-    return <div>Error al cargar las citas.</div>;
+    console.error("Error fetching appointments:", error)
+    // Aquí podrías renderizar algo más elaborado si quieres
+    return <div>Error al cargar las citas.</div>
   }
 
   return (
     <Suspense fallback={<DashboardSkeleton />}>
       <DashboardClient appointments={appointments || []} />
     </Suspense>
-  );
+  )
 }
-

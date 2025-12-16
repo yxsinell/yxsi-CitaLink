@@ -3,11 +3,10 @@ import type { Database } from "@/lib/database.types"
 import { createServerClient, type CookieOptions } from "@supabase/ssr"
 import { cookies } from "next/headers"
 
-export function createServer() {
-  // Forzamos el tipo para evitar el conflicto con Promise<ReadonlyRequestCookies>
-  // En tiempo de ejecución cookies() es síncrono y funciona correctamente.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const cookieStore = cookies() as any
+// 👇 ahora es async
+export async function createServer() {
+  // En Next 15 cookies() debe esperarse
+  const cookieStore = await cookies()
 
   return createServerClient<Database>(config.supabase.url, config.supabase.anonKey, {
     cookies: {
@@ -18,15 +17,14 @@ export function createServer() {
         try {
           cookieStore.set({ name, value, ...options })
         } catch {
-          // Si se llama desde un Server Component, Next puede no permitir setear cookies directamente.
-          // Se puede ignorar si tienes middleware que refresca sesiones.
+          // Ignorable en algunos contextos de Server Components
         }
       },
       remove(name: string, options: CookieOptions) {
         try {
           cookieStore.set({ name, value: "", ...options })
         } catch {
-          // Ídem que en set(): en algunos contextos Next no permite modificar cookies aquí.
+          // Ídem que en set()
         }
       },
     },
